@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Idea;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class IdeaController extends Controller
 {
@@ -13,7 +16,7 @@ class IdeaController extends Controller
 
     public function index()
     {
-        $ideas = Idea::all();
+        $ideas = Auth::user()->ideas;
         return view('ideas', ['ideas' => $ideas]);
     }
 
@@ -25,7 +28,7 @@ class IdeaController extends Controller
         $request->validate([
         'idea' => 'required|max:255|min:8',
         ]);
-        Idea::create([
+        Auth::user()->ideas()->create([
         'description' => request('idea'),
         'state' => 'new',
         ]);
@@ -37,8 +40,8 @@ class IdeaController extends Controller
      */
     public function show(Idea $idea)
     {
-        $ideas = Idea::all();
-        return view('index', ['ideas' => $ideas]);
+        Gate::authorize('modify', $idea);
+        return view('show', ['idea' => $idea]);
     }
 
     /**
@@ -46,6 +49,7 @@ class IdeaController extends Controller
      */
     public function edit(Idea $idea)
     {
+        Gate::authorize('modify', $idea);
         return view('edit', ['idea' => $idea]);
     }
 
@@ -54,6 +58,8 @@ class IdeaController extends Controller
      */
     public function update(Request $request, Idea $idea)
     {
+        Gate::authorize('modify', $idea);
+
         $idea->update([
         'description' => request('idea'),
         ]);
@@ -65,6 +71,7 @@ class IdeaController extends Controller
      */
     public function destroy(Idea $idea)
     {
+        Gate::authorize('modify', $idea);
         $idea->delete();
         return redirect('/');
     }

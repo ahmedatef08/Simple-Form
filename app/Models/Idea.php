@@ -8,4 +8,9 @@ class Idea extends Model
 {
     protected $table = 'ideas';
     protected $guarded = [];
+
+    public function users()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

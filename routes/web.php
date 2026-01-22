@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Auth\SignupController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\IdeaController;
+use App\Http\Controllers\RegisterController;
 use App\Models\Idea;
+use Illuminate\Container\Attributes\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -21,9 +25,21 @@ use Illuminate\Support\Facades\Route;
 //     ]]);
 // });
 
-Route::get('/',[IdeaController::class,'index']);
-Route::Post('/ideas',[IdeaController::class,'store']);
-Route::get('/index',[IdeaController::class,'show']);
-Route::get('/edit/{idea}/update',[IdeaController::class,'edit']);
-Route::patch('/ideas/{idea}',[IdeaController::class,'update']);
-Route::delete('/ideas/{idea}',[IdeaController::class,'destroy']);
+
+
+
+Route::middleware('auth')->group(function () {
+    Route::get('/', [IdeaController::class, 'index']);
+    Route::resource('ideas', IdeaController::class);
+    Route::delete('/logout',[LoginController::class,'destroy']);
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register',[SignupController::class,'create']);
+    Route::post('/register',[SignupController::class,'store']);
+
+    Route::get('/login',[LoginController::class,'create']);
+    Route::post('/login',[LoginController::class,'store']);
+});
+
+
